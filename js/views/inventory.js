@@ -616,7 +616,7 @@ async function impRun(){
 }
 
 
-/* ===================== طباعة ملصقات بالجملة ===================== */
+/* ===================== طباعة باركودات بالجملة ===================== */
 
 async function renderLabelPanel(){
   var host = $("view-inventory");
@@ -625,12 +625,12 @@ async function renderLabelPanel(){
   var cats = Array.from(new Set(S.products.map(function(p){ return p.category || "باقي"; })));
   var card = document.createElement("div");
   card.className = "card"; card.id = "labelPanel"; card.style.marginBottom = "16px";
-  card.innerHTML = '<h3 style="margin-top:0">طباعة ملصقات بالجملة</h3>'
-    + '<p class="hint-line">اختار قسم أو كل الأصناف، وحدد كام ملصق لكل صنف، وهتطبع على نفس مسار الطباعة المختار في الإعدادات.</p>'
+  card.innerHTML = '<h3 style="margin-top:0">طباعة باركودات بالجملة</h3>'
+    + '<p class="hint-line">اختار قسم أو كل الأصناف، وحدد كام باركود لكل صنف، وهتطبع على نفس مسار الطباعة المختار في الإعدادات.</p>'
     + '<div class="form-grid"><div><label for="lbCat">القسم</label><select id="lbCat"><option value="">كل الأصناف</option>'
     + cats.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join("")
-    + '</select></div><div><label for="lbCopies">ملصقات لكل صنف</label><input id="lbCopies" type="number" min="1" max="50" step="1" value="2" dir="ltr" /></div></div>'
-    + '<div class="toolbar" style="margin-top:10px"><button class="btn-green btn-sm" id="lbPrintBtn">اطبع الملصقات</button>'
+    + '</select></div><div><label for="lbCopies">باركودات لكل صنف</label><input id="lbCopies" type="number" min="1" max="50" step="1" value="2" dir="ltr" /></div></div>'
+    + '<div class="toolbar" style="margin-top:10px"><button class="btn-green btn-sm" id="lbPrintBtn">اطبع الباركودات</button>'
     + '<span class="mini" id="lbInfo" style="margin-inline-start:8px"></span></div>';
   host.appendChild(card);
   var b = $("lbPrintBtn");
@@ -641,13 +641,13 @@ async function renderLabelPanel(){
     if(!list.length){ toast("مفيش أصناف في القسم ده."); return; }
     var batch = [];
     list.forEach(function(p){ for(var i = 0; i < n; i++) batch.push(p); });
-    var info = $("lbInfo"); if(info) info.textContent = "بنجهّز "+fmtN(batch.length)+" ملصق…";
+    var info = $("lbInfo"); if(info) info.textContent = "بنجهّز "+fmtN(batch.length)+" باركود…";
     try{
       await printLabels(batch, { w:40 });
-      if(info) info.textContent = "اتفتح "+fmtN(batch.length)+" ملصق ✓";
+      if(info) info.textContent = "اتفتح "+fmtN(batch.length)+" باركود ✓";
     }catch(err){
       if(info) info.textContent = "";
-      toast("فشلت طباعة الملصقات: "+(err.message||err));
+      toast("فشلت طباعة الباركودات: "+(err.message||err));
     }
   });
 }
