@@ -2,7 +2,7 @@ import { auditRecord, flushOutbox, isCloud, loadProducts, outboxPut, refreshPend
 import { S } from "../config.js";
 import { dbGet, dbPut, idbTx } from "../db.js";
 import { $, esc, fmtN, fmtP, fmtPnum, parseMoney, parseQty, qtyLabel, toast, uid, unitLabel } from "../util.js";
-import { prodById, renderCats, renderProducts } from "./cashier.js";
+import { prodById, renderCats, renderProducts, addToCart } from "./cashier.js";
 import { printLabels } from "../print.js";
 
 
@@ -165,8 +165,12 @@ function applyUnitUI(unit){
 $("pfUnit").addEventListener("change", function(){ applyUnitUI(this.value); });
 
 
-function openProdModal(pid){
+var _afterSaveAdd = null;
+
+function openProdModal(pid, opts){
   var p = pid ? prodById(pid) : null;
+  opts = opts || {};
+  _afterSaveAdd = null;
   $("prodModalTitle").textContent = p ? "تعديل صنف — "+p.name : "إضافة صنف جديد";
   $("pfId").value = p ? p.id : "";
   $("pfName").value = p ? p.name : "";
@@ -189,8 +193,11 @@ function openProdModal(pid){
   $("pfQty").value = p ? (p.stock_milli/1000) : "";
   $("pfMin").value = p ? (p.min_milli/1000) : 5;
   $("pfExpiry").value = p ? (p.expiry_date||"") : "";
+  if(opts && opts.barcode && !p){ $("pfBarcode").value = String(opts.barcode); }
+  if(opts && opts.thenAddToCart){ _afterSaveAdd = { barcode: String(opts.barcode || "") }; }
   applyUnitUI($("pfUnit").value);
   $("prodModal").classList.remove("hidden");
+  if(opts && opts.barcode && !p){ try{ $("pfName").focus(); }catch(e){} }
 }
 
 $("prodCancel").addEventListener("click", function(){ $("prodModal").classList.add("hidden"); });
@@ -235,6 +242,27 @@ $("prodForm").addEventListener("submit", async function(e){
   renderInventory(); renderCats(); renderProducts();
   await refreshPending(); flushOutbox(true);
   toast(id ? "اتعدل الصنف: "+rec.name : "اتضاف الصنف: "+rec.name);
+  /* لو اتعمل من الكاشير بعد باركود مش موجود: بنضيفه للسلة على طول */
+  if(!id && _afterSaveAdd){
+    var _pend = _afterSaveAdd; _afterSaveAdd = null;
+    try{
+      addToCart(rec.id, null);
+      var inCart = (S.cart||[]).some(function(l){ return l.pid===rec.id; });
+      if(!inCart){
+        /* رصيد صفر: بنضيفه للسلة برضه عشان الكاشير يكمّل البيع، مع تنبيه */
+        S.cart.push({ pid:rec.id, name:rec.name, unit:rec.unit,
+          factor:(rec.unit==="carton" ? (rec.carton_factor||1) : 1),
+          milli:1000, unit_price:rec.sell_price });
+        import("./cart.js").then(function(M){ if(M && M.renderCart) M.renderCart(); }).catch(function(){});
+        toast("اتضاف للسلة: "+rec.name+" — الرصيد صفر، عدّل رصيده من المخزون.");
+      } else {
+        toast("اتضاف للسلة: "+rec.name);
+      }
+    }catch(e){}
+    var nb = $("noProd"); if(nb){ nb.classList.add("hidden"); nb.innerHTML = ""; }
+  } else {
+    _afterSaveAdd = null;
+  }
 });
 
 

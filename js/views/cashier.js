@@ -68,10 +68,27 @@ $("barcodeInput").addEventListener("keydown", function(e){
   }
   var prod = S.products.filter(function(x){ return String(x.barcode)===code || String(x.item_code||"")===code; })[0];
   if(prod){ addToCart(prod.id, null); toast("اتضاف: "+prod.name); }
-  else toast("الباركود ده مش موجود في أصناف المحل.");
+  else showUnknownBarcode(code);
 });
 
 
+
+/* باركود مش موجود: بنعرض زرار تكويد صنف جديد بنفس الباركود، ومن غير ما نسيب الفاتورة */
+function showUnknownBarcode(code){
+  var box = $("noProd");
+  if(!box){ toast("الباركود ده مش موجود في أصناف المحل."); return; }
+  box.classList.remove("hidden");
+  box.innerHTML = '<div style="text-align:center;padding:6px 0">'
+    + '<div style="margin-bottom:10px">الباركود <b dir="ltr" style="font-family:monospace">'+esc(code)+'</b> مش موجود في أصناف المحل.</div>'
+    + '<button type="button" class="btn-green btn-sm" id="newFromBarcode">+ تكويد صنف جديد</button>'
+    + '</div>';
+  var b = $("newFromBarcode");
+  if(b) b.addEventListener("click", function(){
+    import("./inventory.js").then(function(M){
+      if(M && M.openProdModal) M.openProdModal(null, { barcode: code, thenAddToCart: true });
+    }).catch(function(){ toast("مش قادر أفتح شاشة الصنف."); });
+  });
+}
 
 function prodById(id){ return S.products.filter(function(p){ return p.id===id; })[0]; }
 
