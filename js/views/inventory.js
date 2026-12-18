@@ -26,7 +26,7 @@ function fillCatSelect(selectedId){
   var cur = selectedId || sel.value || "";
   sel.innerHTML = '<option value="">— اختر القسم —</option>' + CATS.map(function(c){
     return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>';
-  }).join("") + '<option value="__new__">+ إضافة قسم جديد</option>';
+  }).join("");
   if(cur && CATS.some(function(c){ return c.id===cur; })) sel.value = cur;
 }
 
@@ -85,46 +85,6 @@ $("catForm").addEventListener("submit", async function(e){
 });
 
 
-/* إضافة قسم جديد من جوه فورم الصنف: اختيار «+ إضافة قسم جديد» بيفتح خانة صغيرة،
-   وبمجرد الحفظ القسم بيتعمل وبيتحدد في القائمة عشان يكمّل حفظ الصنف. */
-function ensureNewCatRow(){
-  var sel = $("pfCat");
-  if(!sel || $("pfNewCatRow")) return;
-  var row = document.createElement("div");
-  row.id = "pfNewCatRow";
-  row.className = "hidden";
-  row.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px";
-  row.innerHTML = '<input id="pfNewCatName" placeholder="اسم القسم الجديد" style="flex:1" />'
-    + '<button type="button" class="btn-green btn-sm" id="pfNewCatSave">إضافة</button>'
-    + '<button type="button" class="btn-ghost btn-sm" id="pfNewCatCancel">إلغاء</button>';
-  sel.parentNode.appendChild(row);
-  $("pfNewCatCancel").addEventListener("click", function(){
-    row.classList.add("hidden"); $("pfNewCatName").value = ""; sel.value = "";
-  });
-  $("pfNewCatSave").addEventListener("click", createCatFromItemForm);
-  $("pfNewCatName").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); createCatFromItemForm(); } });
-}
-
-async function createCatFromItemForm(){
-  var inp = $("pfNewCatName"), name = (inp && inp.value || "").trim();
-  if(!name){ toast("اكتب اسم القسم."); return; }
-  if(!isCloud()){ toast("الأقسام بتشتغل في الوضع السحابي."); return; }
-  try{
-    var r = await sbRpc("pos_category_save", { p_token:S.sbToken, p_payload:{ name:name } });
-    await loadCategories();
-    var newId = (r && (r.id || (r.category && r.category.id))) || null;
-    if(!newId){
-      var found = CATS.filter(function(c){ return String(c.name).trim() === name; })[0];
-      newId = found ? found.id : null;
-    }
-    fillCatSelect(newId || null);
-    if($("pfNewCatRow")) $("pfNewCatRow").classList.add("hidden");
-    if(inp) inp.value = "";
-    renderCatTable();
-    toast("اتضاف القسم «"+name+"»");
-  }catch(ex){ toast(ex.message || "مقدرناش نضيف القسم"); }
-}
-
 /* ===================== المخزون ===================== */
 
 function expiryState(p){
@@ -133,20 +93,6 @@ function expiryState(p){
   if(d<0) return { cls:"low", txt:"منتهية الصلاحية" };
   if(d<=30) return { cls:"warn", txt:"تنتهي خلال "+fmtN(d)+" يوم" };
   return null;
-}
-
-var INV_PAGE = 120;
-
-function invTab(which){
-  var items = $("invTabItems"), cats = $("invTabCats");
-  if(!items || !cats) return;
-  var showCats = which === "cats";
-  items.classList.toggle("hidden", showCats);
-  cats.classList.toggle("hidden", !showCats);
-  var bi = $("invTabBtnItems"), bc = $("invTabBtnCats");
-  if(bi){ bi.className = showCats ? "btn-ghost btn-sm" : "btn-green btn-sm"; }
-  if(bc){ bc.className = showCats ? "btn-green btn-sm" : "btn-ghost btn-sm"; }
-  if(showCats) renderCatTable();
 }
 
 function renderInventory(){
@@ -171,9 +117,7 @@ function renderInventory(){
       + alerts.map(function(a){ return '<div class="alert-item '+a.cls+'"><span>'+a.txt+'</span></div>'; }).join("") + '</div>'
     : '<div class="card" style="padding:14px 18px">✅ مفيش تنبيهات — المخزون والصلاحيات تمام.</div>';
   var q = ($("invSearch").value||"").trim();
-  var all = S.products.filter(function(p){ return !q || p.name.indexOf(q)>=0 || String(p.barcode).indexOf(q)>=0; });
-  var shownCount = window.__invShown || INV_PAGE;
-  var list = all.length > shownCount ? all.slice(0, shownCount) : all;
+  var list = S.products.filter(function(p){ return !q || p.name.indexOf(q)>=0 || String(p.barcode).indexOf(q)>=0; });
   $("invBody").innerHTML = list.map(function(p){
     var ex = expiryState(p);
     var st = (p.stock_milli||0)<=0 ? '<span class="badge low">نافد</span>'
@@ -188,15 +132,6 @@ function renderInventory(){
       +'<td style="white-space:nowrap"><button class="btn-ghost btn-sm" data-edit="'+esc(p.id)+'">تعديل</button>'
       +' <button class="btn-ghost btn-sm" data-label="'+esc(p.id)+'">باركود</button></td></tr>';
   }).join("") || '<tr><td colspan="10" class="empty-note">مفيش أصناف مطابقة.</td></tr>';
-  if(all.length > list.length){
-    var more = document.createElement("tr");
-    more.innerHTML = '<td colspan="10" style="text-align:center;padding:12px">'
-      + '<button type="button" class="btn-ghost btn-sm" id="invMore">عرض المزيد ('+fmtN(all.length - list.length)+' متبقي)</button>'
-      + '<div class="mini" style="margin-top:6px">ظاهر '+fmtN(list.length)+' من '+fmtN(all.length)+' صنف</div></td>';
-    $("invBody").appendChild(more);
-    var mb = $("invMore");
-    if(mb) mb.addEventListener("click", function(){ window.__invShown = (window.__invShown||INV_PAGE) + INV_PAGE; renderInventory(); });
-  }
   var bs = document.querySelectorAll("[data-edit]");
   for(var i=0;i<bs.length;i++) bs[i].addEventListener("click", function(){ openProdModal(this.getAttribute("data-edit")); });
   var lb = document.querySelectorAll("[data-label]");
@@ -207,18 +142,7 @@ function renderInventory(){
   });
 }
 
-$("invSearch").addEventListener("input", function(){ window.__invShown = INV_PAGE; renderInventory(); });
-
-(function(){
-  var tabs = document.getElementById("invTabs");
-  if(!tabs || tabs._wired) return;
-  tabs._wired = true;
-  tabs.addEventListener("click", function(e){
-    var b = e.target.closest("[data-invtab]");
-    if(!b) return;
-    invTab(b.getAttribute("data-invtab"));
-  });
-})();
+$("invSearch").addEventListener("input", renderInventory);
 
 
 $("addProdBtn").addEventListener("click", function(){ openProdModal(null); });
@@ -275,17 +199,6 @@ function openProdModal(pid, opts){
   if($("pfCat")) $("pfCat").required = !_skipCatCheck;
   if(opts && opts.thenAddToCart){ _afterSaveAdd = { barcode: String(opts.barcode || "") }; }
   applyUnitUI($("pfUnit").value);
-  ensureNewCatRow();
-  if($("pfNewCatRow")) $("pfNewCatRow").classList.add("hidden");
-  if($("pfCat") && !$("pfCat")._newCatWired){
-    $("pfCat")._newCatWired = true;
-    $("pfCat").addEventListener("change", function(){
-      var row = $("pfNewCatRow");
-      if(!row) return;
-      if(this.value === "__new__"){ row.classList.remove("hidden"); if($("pfNewCatName")) $("pfNewCatName").focus(); }
-      else row.classList.add("hidden");
-    });
-  }
   $("prodModal").classList.remove("hidden");
   if(opts && opts.barcode && !p){ try{ $("pfName").focus(); }catch(e){} }
 }
@@ -297,7 +210,7 @@ $("prodForm").addEventListener("submit", async function(e){
   e.preventDefault();
   var id = $("pfId").value;
   var selCat = $("pfCat");
-  var catId = (isCloud() && selCat && selCat.value && selCat.value !== "__new__") ? selCat.value : null;
+  var catId = (isCloud() && selCat && selCat.value) ? selCat.value : null;
   var catName = isCloud()
     ? (catId ? selCat.options[selCat.selectedIndex].text : "")
     : ($("pfCatText").value.trim());

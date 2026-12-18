@@ -358,11 +358,15 @@
 
     <!-- ===== المخزون ===== -->
     <section id="view-inventory" class="hidden">
-      <div class="inv-tabs" id="invTabs" style="display:flex;gap:8px;margin-bottom:14px">
-        <button type="button" class="btn-green btn-sm" data-invtab="items" id="invTabBtnItems">الأصناف</button>
-        <button type="button" class="btn-ghost btn-sm" data-invtab="cats" id="invTabBtnCats">الأقسام</button>
+      <div class="card" id="catCard" style="margin-bottom:16px">
+        <h3 style="margin:0 0 4px;font-size:16px">الأقسام</h3>
+        <p class="mini" style="margin:0 0 10px">الأقسام بقت بيانات حقيقية: كل صنف بيتبع قسم من دول، ومينفعش تمسح قسم فيه أصناف.</p>
+        <form id="catForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
+          <div style="flex:1;min-width:200px"><label for="catName">اسم القسم</label><input id="catName" required /></div>
+          <button type="submit" class="btn-green">إضافة قسم</button>
+        </form>
+        <div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>القسم</th><th>عدد الأصناف</th><th></th></tr></thead><tbody id="catBody"></tbody></table></div>
       </div>
-      <div id="invTabItems">
       <div id="alertsBox" style="margin-bottom:16px"></div>
       <div class="card">
         <div class="toolbar">
@@ -375,18 +379,6 @@
           <thead><tr><th>الصنف</th><th>الباركود / الكود</th><th>الوحدة</th><th>سعر الشراء</th><th>سعر البيع</th><th>الكمية</th><th>حد النقص</th><th>انتهاء الصلاحية</th><th>الحالة</th><th></th></tr></thead>
           <tbody id="invBody"></tbody>
         </table></div>
-      </div>
-      </div>
-      <div id="invTabCats" class="hidden">
-      <div class="card" id="catCard" style="margin-bottom:16px">
-        <h3 style="margin:0 0 4px;font-size:16px">الأقسام</h3>
-        <p class="mini" style="margin:0 0 10px">الأقسام بقت بيانات حقيقية: كل صنف بيتبع قسم من دول، ومينفعش تمسح قسم فيه أصناف.</p>
-        <form id="catForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
-          <div style="flex:1;min-width:200px"><label for="catName">اسم القسم</label><input id="catName" required /></div>
-          <button type="submit" class="btn-green">إضافة قسم</button>
-        </form>
-        <div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>القسم</th><th>عدد الأصناف</th><th></th></tr></thead><tbody id="catBody"></tbody></table></div>
-      </div>
       </div>
     </section>
 
