@@ -276,5 +276,4 @@ import("./paymethods.js").then(function(PM){
   }
   window.addEventListener("load", function(){ setTimeout(forceCashier, 700); });
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(forceCashier, 250); });
-  setInterval(forceCashier, 5000);
 })();
