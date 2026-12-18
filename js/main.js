@@ -222,27 +222,40 @@ import("./paymethods.js").then(function(PM){
     .then(function(C){ if(C && C.renderPayButtons) C.renderPayButtons(); });
 }).catch(function(){});
 
-/* ===== إظهار/إخفاء القائمة الجانبية بزر الهامبرجر ===== */
+/* ===== إظهار/إخفاء القائمة الجانبية بزر الهامبرجر =====
+   بنغيّر عرض الشريط نفسه (inline) مش بالكود بس، عشان يشتغل حتى لو نسخة
+   قديمة من الـ CSS لسه في الكاش، والضغط بيتفهم بالتفويض على المستند. */
 (function(){
-  var btn = document.getElementById("navToggle");
-  if(!btn) return;
   var MQ = window.matchMedia("(max-width:760px)");
+  function side(){ return document.querySelector(".sidebar"); }
   function apply(){
-    if(MQ.matches){ document.body.classList.remove("nav-hidden"); return; }
-    document.body.classList.toggle("nav-hidden", localStorage.getItem("pos_nav_hidden") === "1");
+    var el = side();
+    if(!el) return;
+    if(MQ.matches){
+      el.style.display = "";
+      document.body.classList.remove("nav-hidden");
+      return;
+    }
+    var hidden = localStorage.getItem("pos_nav_hidden") === "1";
+    el.style.display = hidden ? "none" : "";
+    document.body.classList.toggle("nav-hidden", hidden);
   }
   apply();
   if(MQ.addEventListener) MQ.addEventListener("change", apply); else if(MQ.addListener) MQ.addListener(apply);
-  btn.addEventListener("click", function(){
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("#navToggle") : null;
+    if(!btn) return;
+    e.preventDefault();
     if(MQ.matches){
       var more = document.getElementById("mbMore");
       if(more){ more.click(); return; }
-      var side = document.querySelector(".sidebar"), bd = document.getElementById("drawerBackdrop");
-      if(side){ side.classList.toggle("open"); if(bd) bd.classList.toggle("hidden", !side.classList.contains("open")); }
+      var el = side(), bd = document.getElementById("drawerBackdrop");
+      if(el){ el.classList.toggle("open"); if(bd) bd.classList.toggle("hidden", !el.classList.contains("open")); }
       return;
     }
     var hidden = localStorage.getItem("pos_nav_hidden") === "1";
     localStorage.setItem("pos_nav_hidden", hidden ? "0" : "1");
     apply();
   });
+  setInterval(apply, 1500);
 })();
