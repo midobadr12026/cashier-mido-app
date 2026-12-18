@@ -25,7 +25,7 @@ async function startSession(){
   ["bootScreen","setupScreen","storeLogin","userLogin","recoverScreen","lockScreen"].forEach(function(id){ var el=$(id); if(el) el.classList.add("hidden"); });
   $("app").classList.remove("hidden");
   $("sideStoreName").textContent = S.store.name;
-  $("sideUserName").textContent = S.user.name + " · " + (S.user.role==="manager"?"مدير المحل":"كاشير");
+  $("sideUserName").textContent = S.user.name;
   $("userChip").textContent = "👤 " + S.user.name + (S.user.role==="manager"?" (مدير)":" (كاشير)");
   /* التطبيق ظاهر خلاص بالبيانات المحفوظة: أي نداء سيرفر هنا بسقف زمني
      عشان شبكة بطيئة أو سيرفر واقع مايسيبش الشاشة فاضية */
