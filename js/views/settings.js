@@ -344,9 +344,12 @@ async function renderPayMethodsPanel(){
     var opts = _PM_BUCKETS.map(function(b){
       return '<option value="'+b.id+'"'+(m.bucket===b.id?" selected":"")+'>'+esc(b.name)+(b.credit?" (على حساب العميل)":(b.drawer?" (كاش في الدرج)":""))+'</option>';
     }).join("");
+    var isCash = (m.is_cash != null) ? !!m.is_cash : (m.id === "cash");
+    var isCredit = (m.is_credit != null) ? !!m.is_credit : (m.id === "credit");
     return '<div class="pm-row" data-i="'+i+'" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)">'
       + '<input class="pm-name" data-i="'+i+'" value="'+esc(m.name)+'" style="flex:1;min-width:140px" />'
-      + '<select class="pm-bucket" data-i="'+i+'" style="min-width:150px">'+opts+'</select>'
+      + '<label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" class="pm-cash" data-i="'+i+'"'+(isCash?" checked":"")+' /> كاش في الدرج</label>'
+      + '<label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" class="pm-credit" data-i="'+i+'"'+(isCredit?" checked":"")+' /> آجل على العميل</label>'
       + '<label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" class="pm-active" data-i="'+i+'"'+(m.active!==false?" checked":"")+' /> مفعّلة</label>'
       + '<button type="button" class="btn-ghost btn-sm pm-up" data-i="'+i+'"'+(i===0?" disabled":"")+'>↑</button>'
       + '<button type="button" class="btn-ghost btn-sm pm-down" data-i="'+i+'"'+(i===n-1?" disabled":"")+'>↓</button>'
@@ -367,7 +370,11 @@ async function renderPayMethodsPanel(){
       var i = Number(r.getAttribute("data-i"));
       if(!ms[i]) return;
       ms[i].name = r.querySelector(".pm-name").value;
-      ms[i].bucket = r.querySelector(".pm-bucket").value;
+      var cashBox = r.querySelector(".pm-cash"), creditBox = r.querySelector(".pm-credit");
+      if(cashBox) ms[i].is_cash = cashBox.checked;
+      if(creditBox) ms[i].is_credit = creditBox.checked;
+      var sel = r.querySelector(".pm-bucket");
+      if(sel) ms[i].bucket = sel.value;
       ms[i].active = r.querySelector(".pm-active").checked;
     });
     return ms;
@@ -384,6 +391,20 @@ async function renderPayMethodsPanel(){
     });
     card.querySelectorAll(".pm-bucket").forEach(function(sel){
       sel.addEventListener("change", function(){ commit(collect()); });
+    });
+    card.querySelectorAll(".pm-cash").forEach(function(chk){
+      chk.addEventListener("change", function(){
+        var ms = collect(), idx = Number(chk.getAttribute("data-i"));
+        if(ms[idx] && chk.checked){ ms[idx].is_credit = false; var c2 = card.querySelector('.pm-credit[data-i="'+idx+'"]'); if(c2) c2.checked = false; }
+        commit(ms);
+      });
+    });
+    card.querySelectorAll(".pm-credit").forEach(function(chk){
+      chk.addEventListener("change", function(){
+        var ms = collect(), idx = Number(chk.getAttribute("data-i"));
+        if(ms[idx] && chk.checked){ ms[idx].is_cash = false; var c1 = card.querySelector('.pm-cash[data-i="'+idx+'"]'); if(c1) c1.checked = false; }
+        commit(ms);
+      });
     });
     card.querySelectorAll(".pm-active").forEach(function(chk){
       chk.addEventListener("change", function(){
