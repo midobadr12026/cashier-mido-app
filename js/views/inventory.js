@@ -166,11 +166,13 @@ $("pfUnit").addEventListener("change", function(){ applyUnitUI(this.value); });
 
 
 var _afterSaveAdd = null;
+var _skipCatCheck = false;
 
 function openProdModal(pid, opts){
   var p = pid ? prodById(pid) : null;
   opts = opts || {};
   _afterSaveAdd = null;
+  _skipCatCheck = !!opts.thenAddToCart;
   $("prodModalTitle").textContent = p ? "تعديل صنف — "+p.name : "إضافة صنف جديد";
   $("pfId").value = p ? p.id : "";
   $("pfName").value = p ? p.name : "";
@@ -221,7 +223,8 @@ $("prodForm").addEventListener("submit", async function(e){
     expiry_date: $("pfExpiry").value || null, active:true, updated_at:new Date().toISOString()
   };
   if(!data.name || !data.barcode){ toast("اسم الصنف والباركود مطلوبين."); return; }
-  if(isCloud() && !catId){ toast("اختار القسم — لو مفيش أقسام ضيفها من كارت «الأقسام» الأول."); return; }
+  if(isCloud() && !catId && !_skipCatCheck){ toast("اختار القسم — لو مفيش أقسام ضيفها من كارت «الأقسام» الأول."); return; }
+  if(isCloud() && !catId && _skipCatCheck){ catName = catName || "باقي"; }
   if(data.sell_price<=0){ toast("سعر البيع لازم يكون أكبر من صفر."); return; }
   var dup = S.products.filter(function(p){ return String(p.barcode)===data.barcode && p.id!==id; })[0];
   if(dup){ toast("الباركود مستخدم في صنف تاني: "+dup.name); return; }
@@ -244,7 +247,7 @@ $("prodForm").addEventListener("submit", async function(e){
   toast(id ? "اتعدل الصنف: "+rec.name : "اتضاف الصنف: "+rec.name);
   /* لو اتعمل من الكاشير بعد باركود مش موجود: بنضيفه للسلة على طول */
   if(!id && _afterSaveAdd){
-    var _pend = _afterSaveAdd; _afterSaveAdd = null;
+    _afterSaveAdd = null; _skipCatCheck = false;
     try{
       addToCart(rec.id, null);
       var inCart = (S.cart||[]).some(function(l){ return l.pid===rec.id; });
