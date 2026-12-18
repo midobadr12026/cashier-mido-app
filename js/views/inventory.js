@@ -135,6 +135,20 @@ function expiryState(p){
   return null;
 }
 
+var INV_PAGE = 120;
+
+function invTab(which){
+  var items = $("invTabItems"), cats = $("invTabCats");
+  if(!items || !cats) return;
+  var showCats = which === "cats";
+  items.classList.toggle("hidden", showCats);
+  cats.classList.toggle("hidden", !showCats);
+  var bi = $("invTabBtnItems"), bc = $("invTabBtnCats");
+  if(bi){ bi.className = showCats ? "btn-ghost btn-sm" : "btn-green btn-sm"; }
+  if(bc){ bc.className = showCats ? "btn-green btn-sm" : "btn-ghost btn-sm"; }
+  if(showCats) renderCatTable();
+}
+
 function renderInventory(){
   renderLabelPanel().catch(function(){});
   renderImportPanel().catch(function(){});
@@ -157,7 +171,9 @@ function renderInventory(){
       + alerts.map(function(a){ return '<div class="alert-item '+a.cls+'"><span>'+a.txt+'</span></div>'; }).join("") + '</div>'
     : '<div class="card" style="padding:14px 18px">✅ مفيش تنبيهات — المخزون والصلاحيات تمام.</div>';
   var q = ($("invSearch").value||"").trim();
-  var list = S.products.filter(function(p){ return !q || p.name.indexOf(q)>=0 || String(p.barcode).indexOf(q)>=0; });
+  var all = S.products.filter(function(p){ return !q || p.name.indexOf(q)>=0 || String(p.barcode).indexOf(q)>=0; });
+  var shownCount = window.__invShown || INV_PAGE;
+  var list = all.length > shownCount ? all.slice(0, shownCount) : all;
   $("invBody").innerHTML = list.map(function(p){
     var ex = expiryState(p);
     var st = (p.stock_milli||0)<=0 ? '<span class="badge low">نافد</span>'
@@ -172,6 +188,15 @@ function renderInventory(){
       +'<td style="white-space:nowrap"><button class="btn-ghost btn-sm" data-edit="'+esc(p.id)+'">تعديل</button>'
       +' <button class="btn-ghost btn-sm" data-label="'+esc(p.id)+'">باركود</button></td></tr>';
   }).join("") || '<tr><td colspan="10" class="empty-note">مفيش أصناف مطابقة.</td></tr>';
+  if(all.length > list.length){
+    var more = document.createElement("tr");
+    more.innerHTML = '<td colspan="10" style="text-align:center;padding:12px">'
+      + '<button type="button" class="btn-ghost btn-sm" id="invMore">عرض المزيد ('+fmtN(all.length - list.length)+' متبقي)</button>'
+      + '<div class="mini" style="margin-top:6px">ظاهر '+fmtN(list.length)+' من '+fmtN(all.length)+' صنف</div></td>';
+    $("invBody").appendChild(more);
+    var mb = $("invMore");
+    if(mb) mb.addEventListener("click", function(){ window.__invShown = (window.__invShown||INV_PAGE) + INV_PAGE; renderInventory(); });
+  }
   var bs = document.querySelectorAll("[data-edit]");
   for(var i=0;i<bs.length;i++) bs[i].addEventListener("click", function(){ openProdModal(this.getAttribute("data-edit")); });
   var lb = document.querySelectorAll("[data-label]");
@@ -182,7 +207,18 @@ function renderInventory(){
   });
 }
 
-$("invSearch").addEventListener("input", renderInventory);
+$("invSearch").addEventListener("input", function(){ window.__invShown = INV_PAGE; renderInventory(); });
+
+(function(){
+  var tabs = document.getElementById("invTabs");
+  if(!tabs || tabs._wired) return;
+  tabs._wired = true;
+  tabs.addEventListener("click", function(e){
+    var b = e.target.closest("[data-invtab]");
+    if(!b) return;
+    invTab(b.getAttribute("data-invtab"));
+  });
+})();
 
 
 $("addProdBtn").addEventListener("click", function(){ openProdModal(null); });
