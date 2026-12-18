@@ -169,7 +169,7 @@ function renderInventory(){
   $("alertsBox").innerHTML = alerts.length
     ? '<div class="card" style="padding:14px 18px"><h3 style="margin:0 0 10px;font-size:16px">🔔 تنبيهات النواقص والصلاحية ('+fmtN(alerts.length)+')</h3>'
       + alerts.map(function(a){ return '<div class="alert-item '+a.cls+'"><span>'+a.txt+'</span></div>'; }).join("") + '</div>'
-    : '<div class="card" style="padding:14px 18px">✅ مفيش تنبيهات — المخزون والصلاحيات تمام.</div>';
+    : '<div class="card" style="padding:14px 18px">✅ مفيش تنبيهات — المخزون تمام.</div>';
   var q = ($("invSearch").value||"").trim();
   var all = S.products.filter(function(p){ return !q || p.name.indexOf(q)>=0 || String(p.barcode).indexOf(q)>=0; });
   var shownCount = window.__invShown || INV_PAGE;
@@ -180,7 +180,7 @@ function renderInventory(){
       : ((p.stock_milli||0)<=(p.min_milli||0) ? '<span class="badge warn">قرب يخلص</span>' : '<span class="badge ok">متاح</span>');
     if(ex) st += ' <span class="badge '+ex.cls+'">'+ex.txt+'</span>';
     return '<tr><td><b>'+esc(p.name)+'</b><br><span style="color:var(--ink2);font-size:12px">'+esc(p.category||"")+'</span></td>'
-      +'<td style="direction:ltr;text-align:right">'+esc(p.barcode)+(p.item_code?'<br><span class="mini">كود: '+esc(p.item_code)+'</span>':'')+'</td>'
+      +'<td style="direction:ltr;text-align:right">'+esc(p.barcode)+'</td>'
       +'<td>'+unitLabel(p.unit)+(p.unit==="carton"?' ×'+fmtN(p.carton_factor):'')+'</td>'
       +'<td>'+fmtP(p.buy_price)+'</td><td>'+fmtP(p.sell_price)+'</td>'
       +'<td><b>'+qtyLabel(p.stock_milli||0,p.unit)+'</b></td><td>'+qtyLabel(p.min_milli||0,p.unit)+'</td>'
@@ -253,7 +253,7 @@ function openProdModal(pid, opts){
   $("pfId").value = p ? p.id : "";
   $("pfName").value = p ? p.name : "";
   $("pfBarcode").value = p ? p.barcode : "";
-  $("pfItemCode").value = p ? (p.item_code||"") : "";
+
   var cloudCat = isCloud();
   if($("pfCat")) $("pfCat").classList.toggle("hidden", !cloudCat);
   if($("pfCatHint")) $("pfCatHint").classList.toggle("hidden", !cloudCat);
@@ -304,7 +304,7 @@ $("prodForm").addEventListener("submit", async function(e){
   var data = {
     name: $("pfName").value.trim(), barcode: $("pfBarcode").value.trim(),
     category: catName || "باقي", category_id: catId,
-    item_code: $("pfItemCode").value.trim(),
+    item_code: "",
     unit: $("pfUnit").value, carton_factor: ($("pfUnit").value==="kg" ? 1 : Math.max(1, parseInt($("pfFactor").value,10)||1)),
     buy_price: parseMoney($("pfBuy").value), sell_price: parseMoney($("pfSell").value),
     stock_milli: parseQty($("pfQty").value), min_milli: parseQty($("pfMin").value),

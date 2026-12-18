@@ -41,7 +41,7 @@ $("barcodeInput").addEventListener("input", renderProducts);
 
 
 
-/* باركود عادي + باركود ميزان 2 + 5 كود + 5 وزن/قيمة */
+/* باركود عادي: القارئ بيكتب الكود وينتهي بـ Enter */
 
 $("barcodeInput").addEventListener("keydown", function(e){
   if(e.key!=="Enter") return;
@@ -50,22 +50,6 @@ $("barcodeInput").addEventListener("keydown", function(e){
   this.value = ""; this.focus();
   renderProducts();   // القارئ بيكتب بسرعة وينتهي بـ Enter: بعد المسح القائمة بترجع كاملة
   if(!code) return;
-  if(/^2\d{10}$/.test(code)){
-    var itemCode = code.substr(1,5);
-    var val = parseInt(code.substr(6,5),10);
-    var p = S.products.filter(function(x){ return String(x.item_code||"")===itemCode || String(x.barcode)===code; })[0];
-    if(!p){ toast("كود الميزان " + itemCode + " مش مربوط بأي صنف."); return; }
-    var milli;
-    if((S.store.scale_mode||"weight")==="weight"){ milli = val; }
-    else {
-      if(!p.sell_price){ toast("سعر الصنف مش متسجل — مش ممكن أحسب الوزن من القيمة."); return; }
-      milli = Math.round(val * 1000 / p.sell_price);
-    }
-    if(milli<=0){ toast("وزن غير صالح في الباركود."); return; }
-    addToCart(p.id, milli);
-    toast("اتضاف: "+p.name+" — "+qtyLabel(milli,p.unit));
-    return;
-  }
   var prod = S.products.filter(function(x){ return String(x.barcode)===code || String(x.item_code||"")===code; })[0];
   if(prod){ hideEncodePrompt(); addToCart(prod.id, null); toast("اتضاف: "+prod.name); }
   else showUnknownBarcode(code);

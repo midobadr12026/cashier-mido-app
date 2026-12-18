@@ -182,6 +182,7 @@ async function shiftReportHTML(kind, extra){
     +'<div class="c small">'+(store.tax_reg_no?('الرقم الضريبي: '+esc(store.tax_reg_no)):'')+'</div>'
     +'<div class="sep"></div>'
     +'<div class="c" style="font-weight:900;font-size:14px">'+(kind==="Z"?"تقرير تقفيل وردية":"تقرير وردية")+'</div>'
+    +'<div class="c small">'+esc(dateStr(new Date()))+' — '+esc(timeStr(new Date()))+'</div>'
     +'<div class="sep"></div>'
     +'<div class="r"><span>الكاشير</span><span>'+esc(sh.cashier_name||S.user.name)+'</span></div>'
     +'<div class="r"><span>الكاشير/ماكينة</span><span>'+esc(String(sh.register_id||store.register_id||"1"))+'</span></div>'
