@@ -938,7 +938,7 @@
 <div id="quickCodeModal" class="modal-bg hidden">
   <div class="modal" style="max-width:520px">
     <h3 style="margin-top:0">تكويد منتج</h3>
-    <p class="mini" style="margin-top:0">امسح الباركود أو اكتبه، وبعدها الاسم والقسم والوحدة وسعر البيع. لو الباركود متسجل قبل كده، هيقولك على المنتج الموجود ويوديك له بدل ما يعمل نسخة تانية.</p>
+    <p class="mini" style="margin-top:0">امسح الباركود أو اكتبه، وبعدها الاسم والقسم والوحدة وسعر البيع وسعر الشراء. لو الباركود متسجل قبل كده، هيقولك على المنتج الموجود ويوديك له بدل ما يعمل نسخة تانية.</p>
     <div class="form-grid">
       <div class="full"><label for="qcBarcode">الباركود</label><input id="qcBarcode" dir="ltr" style="text-align:left" placeholder="امسح الباركود أو اكتبه" /></div>
       <div class="full" id="qcDup" style="display:none"></div>
@@ -946,6 +946,14 @@
       <div><label for="qcCat">القسم</label><select id="qcCat"></select></div>
       <div><label for="qcUnit">الوحدة</label><select id="qcUnit"><option value="piece">قطعة</option><option value="carton">كرتونة</option></select></div>
       <div><label for="qcSell">سعر البيع (ج)</label><input id="qcSell" type="number" min="0" step="0.25" dir="ltr" /></div>
+      <div><label for="qcBuy">سعر الشراء (ج)</label><input id="qcBuy" type="number" min="0" step="0.25" dir="ltr" /></div>
+      <div class="full" id="qcNewCatRow" style="display:none">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input id="qcNewCatName" placeholder="اسم القسم الجديد" style="flex:1;min-width:160px" />
+          <button type="button" class="btn-green btn-sm" id="qcNewCatSave">إضافة القسم</button>
+          <button type="button" class="btn-ghost btn-sm" id="qcNewCatCancel">تراجع</button>
+        </div>
+      </div>
     </div>
     <div class="toolbar" style="margin-top:14px">
       <button type="button" class="btn-green" id="qcSave">حفظ وتكويد</button>
