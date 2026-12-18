@@ -447,3 +447,11 @@ body.nav-hidden .nav-toggle .bars i{background:#fff}
 .sug-box .sug-row b{color:#14201b}
 .sug-box .sug-row .mini{color:#4c5d56}
 .sug-box .sug-row:hover{background:#eef2f0}
+
+/* شاشة الكاشير: مفيش شبكة أصناف غير لما يبدأ يكتب أو يمسح باركود */
+.pos-idle{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  gap:6px;padding:34px 18px;border:1.5px dashed var(--line);border-radius:var(--radius);background:var(--surface)}
+.pos-idle .idle-ico{font-size:30px;opacity:.7}
+.pos-idle .idle-title{font-family:'Cairo';font-weight:800;font-size:16px}
+.pos-idle.hidden{display:none}
+@media (max-width:900px){ .pos-idle{padding:24px 12px} .pos-idle .idle-title{font-size:15px} }
