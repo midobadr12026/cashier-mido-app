@@ -400,3 +400,9 @@ body.no-app-chrome .drawer-backdrop{display:none!important}
   body.nav-hidden .sidebar{display:none}
   body.nav-hidden .app{display:block}
 }
+
+/* ===== زر الهامبرجر: شرطات مرسومة بالـ CSS (مش أيقونة خارجية) ===== */
+.nav-toggle .bars{display:flex;flex-direction:column;justify-content:space-between;width:20px;height:14px}
+.nav-toggle .bars i{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
+body.nav-hidden .nav-toggle{background:var(--green-dark);border-color:var(--green-dark)}
+body.nav-hidden .nav-toggle .bars i{background:#fff}
