@@ -184,7 +184,7 @@
       <button class="nav-btn active" data-view="pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M8 9h8"/></svg>الكاشير</button>
       <button class="nav-btn" data-view="inventory" data-perm="inventory_edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>المخزون</button>
       <button class="nav-btn" data-view="reports" data-perm="view_reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>التقارير</button>
-      <button class="nav-btn" data-view="shift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>الوردية X / Z</button>
+      <button class="nav-btn" data-view="shift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>الورديات</button>
       <button class="nav-btn" data-view="audit" data-perm="view_audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11h9M9 15h6M6 3h12a1 1 0 0 1 1 1v17l-4-2-3 2-3-2-4 2V4a1 1 0 0 1 1-1Z"/></svg>سجل التعديلات</button>
       <button class="nav-btn" data-view="stock" data-perm="inventory_edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16v11H4z"/><path d="M4 9l2-5h12l2 5"/><path d="M9 13h6"/></svg>حركة المخزون</button>
       <button class="nav-btn" data-view="suppliers" data-perm="purchase_manage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18l-2 12H5L3 7Z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>الموردين</button>
@@ -358,6 +358,27 @@
 
     <!-- ===== المخزون ===== -->
     <section id="view-inventory" class="hidden">
+      <div class="inv-tabs" id="invTabs" style="display:flex;gap:8px;margin-bottom:14px">
+        <button type="button" class="btn-green btn-sm" data-invtab="items" id="invTabBtnItems">الأصناف</button>
+        <button type="button" class="btn-ghost btn-sm" data-invtab="cats" id="invTabBtnCats">الأقسام</button>
+      </div>
+      <div id="invTabItems">
+      <div id="alertsBox" style="margin-bottom:16px"></div>
+      <div class="card">
+        <div class="toolbar">
+          <h3 style="margin:0;font-size:18px">أصناف المخزون</h3>
+          <div class="spacer"></div>
+          <input id="invSearch" placeholder="بحث في المخزون…" style="max-width:240px" />
+          <button class="btn-green" id="qcOpenBtn">+ تكويد منتج</button>
+          <button class="btn-ghost" id="addProdBtn">+ إضافة منتج</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الصنف</th><th>الباركود / الكود</th><th>الوحدة</th><th>سعر الشراء</th><th>سعر البيع</th><th>الكمية</th><th>حد النقص</th><th>انتهاء الصلاحية</th><th>الحالة</th><th></th></tr></thead>
+          <tbody id="invBody"></tbody>
+        </table></div>
+      </div>
+      </div>
+      <div id="invTabCats" class="hidden">
       <div class="card" id="catCard" style="margin-bottom:16px">
         <h3 style="margin:0 0 4px;font-size:16px">الأقسام</h3>
         <p class="mini" style="margin:0 0 10px">الأقسام بقت بيانات حقيقية: كل صنف بيتبع قسم من دول، ومينفعش تمسح قسم فيه أصناف.</p>
@@ -367,18 +388,6 @@
         </form>
         <div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>القسم</th><th>عدد الأصناف</th><th></th></tr></thead><tbody id="catBody"></tbody></table></div>
       </div>
-      <div id="alertsBox" style="margin-bottom:16px"></div>
-      <div class="card">
-        <div class="toolbar">
-          <h3 style="margin:0;font-size:18px">أصناف المخزون</h3>
-          <div class="spacer"></div>
-          <input id="invSearch" placeholder="بحث في المخزون…" style="max-width:240px" />
-          <button class="btn-green" id="addProdBtn">+ إضافة صنف</button>
-        </div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>الصنف</th><th>الباركود / الكود</th><th>الوحدة</th><th>سعر الشراء</th><th>سعر البيع</th><th>الكمية</th><th>حد النقص</th><th>انتهاء الصلاحية</th><th>الحالة</th><th></th></tr></thead>
-          <tbody id="invBody"></tbody>
-        </table></div>
       </div>
     </section>
 
@@ -446,7 +455,7 @@
     <section id="view-shift" class="hidden">
       <div id="shiftOpenBox" class="card hidden" style="margin-bottom:16px">
         <h3 style="margin-top:0">فتح وردية</h3>
-        <p class="hint-line">لازم تفتح وردية قبل أول عملية بيع. العُهدة (النقدية الافتتاحية) بتتسجل مع الوردية وبتتستخدم في حساب الزيادة/العجز في تقرير Z.</p>
+        <p class="hint-line">لازم تفتح وردية قبل أول عملية بيع. العُهدة (النقدية الافتتاحية) بتتسجل مع الوردية، وبتتستخدم في حساب الزيادة/العجز وقت تقفيل الوردية.</p>
         <div class="form-grid">
           <div><label for="openFloat">العُهدة الافتتاحية (ج)</label><input id="openFloat" type="number" min="0" step="0.5" value="0" dir="ltr" style="text-align:left" /></div>
           <div style="display:flex;align-items:flex-end"><button class="btn-green" id="openShiftBtn" style="width:100%">فتح الوردية</button></div>
@@ -460,14 +469,14 @@
       </div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
         <div class="card">
-          <h3 style="margin-top:0">تقرير X — قراءة الوردية</h3>
+          <h3 style="margin-top:0">تقرير وردية</h3>
           <p style="color:var(--ink2);line-height:1.9;font-size:14.5px">لقطة لحظية لمبيعات الوردية من غير ما تقفلها. تقدر تطالعه وتطبعه أي عدد من المرات أثناء الوردية.</p>
-          <button class="btn-green" id="printXBtn" style="width:100%">معاينة وطباعة تقرير X</button>
+          <button class="btn-green" id="printXBtn" style="width:100%">معاينة وطباعة تقرير وردية</button>
         </div>
         <div class="card">
-          <h3 style="margin-top:0">تقرير Z — إغلاق الوردية</h3>
-          <p style="color:var(--ink2);line-height:1.9;font-size:14.5px">بتدخل النقدية المعدودة، والنظام يحسب المتوقع والفرق (زيادة/عجز) ويقفل الوردية نهائياً ويطبع تقرير Z.</p>
-          <button class="btn-orange" id="printZBtn" style="width:100%">إغلاق الوردية وطباعة تقرير Z</button>
+          <h3 style="margin-top:0">تقفيل وردية</h3>
+          <p style="color:var(--ink2);line-height:1.9;font-size:14.5px">بتدخل النقدية المعدودة، والنظام يحسب المتوقع والفرق (زيادة/عجز)، ويقفل الوردية نهائياً، ويطبع تقرير الوردية.</p>
+          <button class="btn-orange" id="printZBtn" style="width:100%">تقفيل الوردية وطباعة التقرير</button>
         </div>
       </div>
       <div class="card" style="margin-top:16px">
@@ -859,7 +868,7 @@
 <!-- نافذة إغلاق الوردية -->
 <div id="zModal" class="modal-bg hidden">
   <div class="modal">
-    <h3>إغلاق الوردية — تقرير Z</h3>
+    <h3>تقفيل الوردية</h3>
     <div id="zSummary"></div>
     <div class="field" style="margin-top:12px"><label for="zCounted">النقدية المعدودة فعلياً (ج)</label><input id="zCounted" type="number" min="0" step="0.25" dir="ltr" style="text-align:left" /></div>
     <div id="zCalc"></div>
@@ -929,5 +938,25 @@
   <span class="cb-go">عرض السلة ↑</span>
 </button>
 <script type="module" src="js/main.js"></script>
+
+<!-- ===== تكويد منتج (سريع) ===== -->
+<div id="quickCodeModal" class="modal-bg hidden">
+  <div class="modal" style="max-width:520px">
+    <h3 style="margin-top:0">تكويد منتج</h3>
+    <p class="mini" style="margin-top:0">امسح الباركود أو اكتبه، وبعدها الاسم والقسم والوحدة وسعر البيع. لو الباركود متسجل قبل كده، هيقولك على المنتج الموجود ويوديك له بدل ما يعمل نسخة تانية.</p>
+    <div class="form-grid">
+      <div class="full"><label for="qcBarcode">الباركود</label><input id="qcBarcode" dir="ltr" style="text-align:left" placeholder="امسح الباركود أو اكتبه" /></div>
+      <div class="full" id="qcDup" style="display:none"></div>
+      <div class="full"><label for="qcName">اسم المنتج</label><input id="qcName" /></div>
+      <div><label for="qcCat">القسم</label><select id="qcCat"></select></div>
+      <div><label for="qcUnit">الوحدة</label><select id="qcUnit"><option value="piece">قطعة</option><option value="carton">كرتونة</option><option value="kg">كيلو</option></select></div>
+      <div><label for="qcSell">سعر البيع (ج)</label><input id="qcSell" type="number" min="0" step="0.25" dir="ltr" /></div>
+    </div>
+    <div class="toolbar" style="margin-top:14px">
+      <button type="button" class="btn-green" id="qcSave">حفظ وتكويد</button>
+      <button type="button" class="btn-ghost" id="qcCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

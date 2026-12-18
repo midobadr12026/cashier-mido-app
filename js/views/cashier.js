@@ -97,7 +97,8 @@ function showUnknownBarcode(code){
   var b = $("newFromBarcode");
   if(b) b.addEventListener("click", function(){
     import("./inventory.js").then(function(M){
-      if(M && M.openProdModal) M.openProdModal(null, { barcode: code, thenAddToCart: true });
+      if(M && M.openQuickCode) M.openQuickCode({ barcode: code, thenAddToCart: true });
+      else if(M && M.openProdModal) M.openProdModal(null, { barcode: code, thenAddToCart: true });
     }).catch(function(){ toast("مش قادر أفتح شاشة الصنف."); });
   });
   var d = $("dismissEncode");
