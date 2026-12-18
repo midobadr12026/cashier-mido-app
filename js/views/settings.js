@@ -359,7 +359,7 @@ async function renderPayMethodsPanel(){
   function draw(){
     var ms = PM.list();
     card.innerHTML = '<h3 style="margin-top:0">طرق الدفع</h3>'
-      + '<p class="hint-line">دي الطرق اللي بتظهر للكاشير في شاشة الدفع. تقدر تضيف طريقة وتغيّر اسمها وترتّبها وتوقفها. كل طريقة بتربط بحساب من الخمسة (نقدي / شبكة / فيزا / محفظة / آجل) عشان الدرج والوردية والتقارير تتحسب صح — «نقدي» هو الوحيد اللي بيتحسب كاش في الدرج، و«آجل» هو اللي بيروح على حساب العميل.</p>'
+      + '<p class="hint-line">دي الطرق اللي بتظهر للكاشير في شاشة الدفع. تقدر تضيف طريقة وتغيّر اسمها وترتّبها وتوقفها. كل طريقة ليها اسمها وسويتشين: «كاش في الدرج» لو فلوسها بتتحسب في الدرج، و«آجل على العميل» لو بتتحمّل على حساب العميل. الطرق الخمسة الأصلية شغالة زي ما هي.</p>'
       + '<div id="pmRows">' + ms.map(function(m,i){ return rowHtml(m,i,ms.length); }).join("") + '</div>'
       + '<div class="toolbar" style="margin-top:10px"><button type="button" class="btn-green btn-sm" id="pmAdd">+ طريقة دفع جديدة</button></div>';
     bind();
@@ -373,8 +373,6 @@ async function renderPayMethodsPanel(){
       var cashBox = r.querySelector(".pm-cash"), creditBox = r.querySelector(".pm-credit");
       if(cashBox) ms[i].is_cash = cashBox.checked;
       if(creditBox) ms[i].is_credit = creditBox.checked;
-      var sel = r.querySelector(".pm-bucket");
-      if(sel) ms[i].bucket = sel.value;
       ms[i].active = r.querySelector(".pm-active").checked;
     });
     return ms;
@@ -388,9 +386,6 @@ async function renderPayMethodsPanel(){
   function bind(){
     card.querySelectorAll(".pm-name").forEach(function(inp){
       inp.addEventListener("change", function(){ commit(collect()); });
-    });
-    card.querySelectorAll(".pm-bucket").forEach(function(sel){
-      sel.addEventListener("change", function(){ commit(collect()); });
     });
     card.querySelectorAll(".pm-cash").forEach(function(chk){
       chk.addEventListener("change", function(){
