@@ -18,12 +18,14 @@
 }
 /* اختيار صريح من زرار الثيمات — بيغلب إعداد الجهاز في الاتجاهين */
 :root[data-theme="dark"]{
+  color-scheme: dark;
   --bg:#0c1210; --surface:#141d19; --surface2:#1b2621;
   --ink:#e8f0ec; --ink2:#a7bab1; --line:#2a3a33;
   --green-soft:#123528; --orange-soft:#3a2a10; --red-soft:#3a1a17;
   --shadow:0 10px 30px rgba(0,0,0,.45);
 }
 :root[data-theme="light"]{
+  color-scheme: light;
   --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef2f0;
   --ink:#14201b; --ink2:#4c5d56; --line:#d8e0dc;
   --green-soft:#e3f2ec; --orange-soft:#fdf0dd; --red-soft:#fbe9e7;
@@ -38,7 +40,7 @@ body{
 }
 h1,h2,h3,.head-font{font-family:'Cairo','Tajawal',sans-serif}
 button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
-button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;font-weight:700;font-size:15px;padding:10px 18px;transition:filter .15s, transform .05s}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;border-radius:10px;font-weight:700;font-size:15px;padding:10px 18px;transition:filter .15s, transform .05s}
 button:active{transform:scale(.98)}
 .btn-green{background:var(--green);color:#fff}
 .btn-green:hover{filter:brightness(1.1)}
@@ -102,7 +104,7 @@ label{display:block;font-weight:700;font-size:13.5px;margin-bottom:6px;color:var
 .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .topbar h2{font-size:22px;margin:0}
 .topbar .spacer{flex:1}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;min-height:36px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;min-height:36px;color:var(--ink)}
 .chip.sub-ok{background:var(--green-soft);color:var(--green);border-color:var(--green)}
 .chip.sub-warn{background:var(--orange-soft);color:var(--orange);border-color:var(--orange)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
