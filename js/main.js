@@ -215,3 +215,9 @@ export { boot };
   sync();
   setInterval(sync, 300);
 })();
+
+/* تحميل طرق الدفع المحفوظة قبل أول رسم لأزرار الدفع */
+import("./paymethods.js").then(function(PM){
+  return PM.loadMethods().then(function(){ return import("./views/cashier.js"); })
+    .then(function(C){ if(C && C.renderPayButtons) C.renderPayButtons(); });
+}).catch(function(){});
