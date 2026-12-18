@@ -196,6 +196,7 @@ function openProdModal(pid, opts){
   $("pfMin").value = p ? (p.min_milli/1000) : 5;
   $("pfExpiry").value = p ? (p.expiry_date||"") : "";
   if(opts && opts.barcode && !p){ $("pfBarcode").value = String(opts.barcode); }
+  if($("pfCat")) $("pfCat").required = !_skipCatCheck;
   if(opts && opts.thenAddToCart){ _afterSaveAdd = { barcode: String(opts.barcode || "") }; }
   applyUnitUI($("pfUnit").value);
   $("prodModal").classList.remove("hidden");
