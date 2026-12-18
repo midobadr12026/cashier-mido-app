@@ -167,3 +167,19 @@ export { boot };
     tot.textContent = g ? g.textContent : "";
   }, 400);
 })();
+
+/* تعليم الجداول العريضة على الهاتف عشان يظهر تنبيه السحب */
+(function(){
+  function mark(){
+    var mobile = window.matchMedia("(max-width:760px)").matches;
+    var wraps = document.querySelectorAll(".table-wrap");
+    for(var i=0;i<wraps.length;i++){
+      var w = wraps[i], t = w.querySelector("table");
+      if(!t){ continue; }
+      var wide = t.scrollWidth > w.clientWidth + 4;
+      if(mobile && wide) w.setAttribute("data-scrollable","1"); else w.removeAttribute("data-scrollable");
+    }
+  }
+  window.addEventListener("resize", function(){ setTimeout(mark,150); });
+  setInterval(mark, 1200);
+})();
