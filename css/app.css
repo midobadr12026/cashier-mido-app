@@ -424,3 +424,11 @@ body.nav-hidden .nav-toggle .bars i{background:#fff}
 
 /* صفوف طرق الدفع في الإعدادات: اللابل مش بيتكسر على كذا سطر */
 .pm-row label{white-space:nowrap}
+
+/* قايمة اقتراحات الأصناف: خلفيتها بيضا في الوضعين، فالنص لازم يبقى غامق دايماً
+   (في الوضع الليلي متغيرات --ink بتبقى فاتحة فكان الاسم بيختفي) */
+.sug-box{background:#fff!important;border:1px solid #d8e0dc!important;color:#14201b}
+.sug-box .sug-row{color:#14201b}
+.sug-box .sug-row b{color:#14201b}
+.sug-box .sug-row .mini{color:#4c5d56}
+.sug-box .sug-row:hover{background:#eef2f0}
