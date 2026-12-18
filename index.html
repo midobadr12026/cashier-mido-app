@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* الثيم المختار بيتطبق قبل أول رسم عشان مفيش وميض */
+try{ var _t = localStorage.getItem("pos_theme"); if(_t === "light" || _t === "dark") document.documentElement.setAttribute("data-theme", _t); }catch(e){}
+</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -214,6 +218,7 @@
       <div class="spacer"></div>
       <select id="branchSel" class="chip hidden" style="border:none;cursor:pointer" title="الفرع"></select>
       <button type="button" class="chip" id="syncChip" style="cursor:pointer;border:none">محلي</button>
+      <button type="button" class="chip theme-btn" id="themeBtn" title="تبديل الثيم" aria-label="تبديل الثيم">🌙 غامق</button>
       <span class="chip" id="shiftChip">الوردية: مقفولة</span>
       <span class="chip" id="userChip"></span>
     </div>
