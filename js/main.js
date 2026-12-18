@@ -221,3 +221,28 @@ import("./paymethods.js").then(function(PM){
   return PM.loadMethods().then(function(){ return import("./views/cashier.js"); })
     .then(function(C){ if(C && C.renderPayButtons) C.renderPayButtons(); });
 }).catch(function(){});
+
+/* ===== إظهار/إخفاء القائمة الجانبية بزر الهامبرجر ===== */
+(function(){
+  var btn = document.getElementById("navToggle");
+  if(!btn) return;
+  var MQ = window.matchMedia("(max-width:760px)");
+  function apply(){
+    if(MQ.matches){ document.body.classList.remove("nav-hidden"); return; }
+    document.body.classList.toggle("nav-hidden", localStorage.getItem("pos_nav_hidden") === "1");
+  }
+  apply();
+  if(MQ.addEventListener) MQ.addEventListener("change", apply); else if(MQ.addListener) MQ.addListener(apply);
+  btn.addEventListener("click", function(){
+    if(MQ.matches){
+      var more = document.getElementById("mbMore");
+      if(more){ more.click(); return; }
+      var side = document.querySelector(".sidebar"), bd = document.getElementById("drawerBackdrop");
+      if(side){ side.classList.toggle("open"); if(bd) bd.classList.toggle("hidden", !side.classList.contains("open")); }
+      return;
+    }
+    var hidden = localStorage.getItem("pos_nav_hidden") === "1";
+    localStorage.setItem("pos_nav_hidden", hidden ? "0" : "1");
+    apply();
+  });
+})();
