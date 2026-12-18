@@ -259,3 +259,22 @@ import("./paymethods.js").then(function(PM){
   });
   setInterval(apply, 1500);
 })();
+
+/* ===== الهبوط على الكاشير دايماً =====
+   بنمسح أي صفحة محفوظة من «تذكرني»، وبنجبر الشاشة على الكاشير بعد التحميل
+   وبعد الرجوع للتطبيق، مهما كانت آخر صفحة. */
+(function(){
+  function forceCashier(){
+    try{
+      var rm = JSON.parse(localStorage.getItem("pos_remember_v1") || "null");
+      if(rm && rm.view){ delete rm.view; localStorage.setItem("pos_remember_v1", JSON.stringify(rm)); }
+    }catch(e){}
+    var app = document.getElementById("app");
+    if(app && !app.classList.contains("hidden")){
+      try{ switchView("pos"); }catch(e){}
+    }
+  }
+  window.addEventListener("load", function(){ setTimeout(forceCashier, 700); });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(forceCashier, 250); });
+  setInterval(forceCashier, 5000);
+})();

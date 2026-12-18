@@ -406,3 +406,6 @@ body.no-app-chrome .drawer-backdrop{display:none!important}
 .nav-toggle .bars i{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink)}
 body.nav-hidden .nav-toggle{background:var(--green-dark);border-color:var(--green-dark)}
 body.nav-hidden .nav-toggle .bars i{background:#fff}
+
+/* على الموبايل فيه «القائمة» في الشريط السفلي، فزر الهامبرجر فوق مش محتاجينه */
+@media (max-width:760px){ .nav-toggle{display:none!important} }
