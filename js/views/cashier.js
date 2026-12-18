@@ -67,27 +67,41 @@ $("barcodeInput").addEventListener("keydown", function(e){
     return;
   }
   var prod = S.products.filter(function(x){ return String(x.barcode)===code || String(x.item_code||"")===code; })[0];
-  if(prod){ addToCart(prod.id, null); toast("اتضاف: "+prod.name); }
+  if(prod){ hideEncodePrompt(); addToCart(prod.id, null); toast("اتضاف: "+prod.name); }
   else showUnknownBarcode(code);
 });
 
 
 
-/* باركود مش موجود: بنعرض زرار تكويد صنف جديد بنفس الباركود، ومن غير ما نسيب الفاتورة */
+/* باركود مش موجود: بنعرض زرار تكويد صنف جديد بنفس الباركود، ومن غير ما نسيب الفاتورة.
+   بنستخدم كارت مستقل فوق شبكة الأصناف عشان رسم الأصناف ما يمسحهوش. */
+function hideEncodePrompt(){
+  var el = $("encodePrompt");
+  if(el){ el.remove(); }
+}
+
 function showUnknownBarcode(code){
-  var box = $("noProd");
-  if(!box){ toast("الباركود ده مش موجود في أصناف المحل."); return; }
-  box.classList.remove("hidden");
-  box.innerHTML = '<div style="text-align:center;padding:6px 0">'
-    + '<div style="margin-bottom:10px">الباركود <b dir="ltr" style="font-family:monospace">'+esc(code)+'</b> مش موجود في أصناف المحل.</div>'
+  hideEncodePrompt();
+  var grid = $("prodGrid");
+  if(!grid || !grid.parentNode){ toast("الباركود ده مش موجود في أصناف المحل."); return; }
+  var box = document.createElement("div");
+  box.id = "encodePrompt";
+  box.className = "card";
+  box.style.cssText = "margin:0 0 12px;border:1px solid var(--green);background:var(--surface2)";
+  box.innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+    + '<div style="flex:1;min-width:180px">الباركود <b dir="ltr" style="font-family:monospace">'+esc(code)+'</b> مش موجود في أصناف المحل.</div>'
     + '<button type="button" class="btn-green btn-sm" id="newFromBarcode">+ تكويد صنف جديد</button>'
+    + '<button type="button" class="btn-ghost btn-sm" id="dismissEncode">إلغاء</button>'
     + '</div>';
+  grid.parentNode.insertBefore(box, grid);
   var b = $("newFromBarcode");
   if(b) b.addEventListener("click", function(){
     import("./inventory.js").then(function(M){
       if(M && M.openProdModal) M.openProdModal(null, { barcode: code, thenAddToCart: true });
     }).catch(function(){ toast("مش قادر أفتح شاشة الصنف."); });
   });
+  var d = $("dismissEncode");
+  if(d) d.addEventListener("click", hideEncodePrompt);
 }
 
 function prodById(id){ return S.products.filter(function(p){ return p.id===id; })[0]; }
