@@ -127,13 +127,9 @@ async function createCatFromItemForm(){
 
 /* ===================== المخزون ===================== */
 
-function expiryState(p){
-  if(!p.expiry_date) return null;
-  var d = Math.ceil((new Date(p.expiry_date+"T23:59:59") - new Date())/86400000);
-  if(d<0) return { cls:"low", txt:"منتهية الصلاحية" };
-  if(d<=30) return { cls:"warn", txt:"تنتهي خلال "+fmtN(d)+" يوم" };
-  return null;
-}
+/* مفيش تواريخ صلاحية في المشروع ده (محل إكسسوارات). الفانكشن باقية
+   عشان أي كود قديم بينادي عليها ما يقعش، وبترجع null على طول. */
+function expiryState(p){ return null; }
 
 var INV_PAGE = 120;
 
@@ -163,11 +159,9 @@ function renderInventory(){
   S.products.forEach(function(p){
     if((p.stock_milli||0)<=0) alerts.push({ cls:"", txt:"<b>"+esc(p.name)+"</b> نفد من المخزون تماماً." });
     else if((p.stock_milli||0)<=(p.min_milli||0)) alerts.push({ cls:"warn", txt:"<b>"+esc(p.name)+"</b> قرب يخلص: المتبقي "+qtyLabel(p.stock_milli||0,p.unit)+"." });
-    var ex = expiryState(p);
-    if(ex) alerts.push({ cls: ex.cls==="low"?"":"warn", txt:"<b>"+esc(p.name)+"</b> — صلاحية: "+ex.txt+" ("+p.expiry_date+")." });
   });
   $("alertsBox").innerHTML = alerts.length
-    ? '<div class="card" style="padding:14px 18px"><h3 style="margin:0 0 10px;font-size:16px">🔔 تنبيهات النواقص والصلاحية ('+fmtN(alerts.length)+')</h3>'
+    ? '<div class="card" style="padding:14px 18px"><h3 style="margin:0 0 10px;font-size:16px">🔔 تنبيهات النواقص ('+fmtN(alerts.length)+')</h3>'
       + alerts.map(function(a){ return '<div class="alert-item '+a.cls+'"><span>'+a.txt+'</span></div>'; }).join("") + '</div>'
     : '<div class="card" style="padding:14px 18px">✅ مفيش تنبيهات — المخزون تمام.</div>';
   var q = ($("invSearch").value||"").trim();
@@ -175,22 +169,20 @@ function renderInventory(){
   var shownCount = window.__invShown || INV_PAGE;
   var list = all.length > shownCount ? all.slice(0, shownCount) : all;
   $("invBody").innerHTML = list.map(function(p){
-    var ex = expiryState(p);
     var st = (p.stock_milli||0)<=0 ? '<span class="badge low">نافد</span>'
       : ((p.stock_milli||0)<=(p.min_milli||0) ? '<span class="badge warn">قرب يخلص</span>' : '<span class="badge ok">متاح</span>');
-    if(ex) st += ' <span class="badge '+ex.cls+'">'+ex.txt+'</span>';
     return '<tr><td><b>'+esc(p.name)+'</b><br><span style="color:var(--ink2);font-size:12px">'+esc(p.category||"")+'</span></td>'
       +'<td style="direction:ltr;text-align:right">'+esc(p.barcode)+'</td>'
       +'<td>'+unitLabel(p.unit)+(p.unit==="carton"?' ×'+fmtN(p.carton_factor):'')+'</td>'
       +'<td>'+fmtP(p.buy_price)+'</td><td>'+fmtP(p.sell_price)+'</td>'
       +'<td><b>'+qtyLabel(p.stock_milli||0,p.unit)+'</b></td><td>'+qtyLabel(p.min_milli||0,p.unit)+'</td>'
-      +'<td>'+(p.expiry_date||"—")+'</td><td>'+st+'</td>'
+      +'<td>'+st+'</td>'
       +'<td style="white-space:nowrap"><button class="btn-ghost btn-sm" data-edit="'+esc(p.id)+'">تعديل</button>'
       +' <button class="btn-ghost btn-sm" data-label="'+esc(p.id)+'">باركود</button></td></tr>';
-  }).join("") || '<tr><td colspan="10" class="empty-note">مفيش أصناف مطابقة.</td></tr>';
+  }).join("") || '<tr><td colspan="9" class="empty-note">مفيش أصناف مطابقة.</td></tr>';
   if(all.length > list.length){
     var more = document.createElement("tr");
-    more.innerHTML = '<td colspan="10" style="text-align:center;padding:12px">'
+    more.innerHTML = '<td colspan="9" style="text-align:center;padding:12px">'
       + '<button type="button" class="btn-ghost btn-sm" id="invMore">عرض المزيد ('+fmtN(all.length - list.length)+' متبقي)</button>'
       + '<div class="mini" style="margin-top:6px">ظاهر '+fmtN(list.length)+' من '+fmtN(all.length)+' صنف</div></td>';
     $("invBody").appendChild(more);
@@ -270,7 +262,7 @@ function openProdModal(pid, opts){
   $("pfSell").value = p ? (p.sell_price/100) : "";
   $("pfQty").value = p ? (p.stock_milli/1000) : "";
   $("pfMin").value = p ? (p.min_milli/1000) : 5;
-  $("pfExpiry").value = p ? (p.expiry_date||"") : "";
+
   if(opts && opts.barcode && !p){ $("pfBarcode").value = String(opts.barcode); }
   if($("pfCat")) $("pfCat").required = !_skipCatCheck;
   if(opts && opts.thenAddToCart){ _afterSaveAdd = { barcode: String(opts.barcode || "") }; }
@@ -308,7 +300,7 @@ $("prodForm").addEventListener("submit", async function(e){
     unit: $("pfUnit").value, carton_factor: ($("pfUnit").value==="kg" ? 1 : Math.max(1, parseInt($("pfFactor").value,10)||1)),
     buy_price: parseMoney($("pfBuy").value), sell_price: parseMoney($("pfSell").value),
     stock_milli: parseQty($("pfQty").value), min_milli: parseQty($("pfMin").value),
-    expiry_date: $("pfExpiry").value || null, active:true, updated_at:new Date().toISOString()
+    expiry_date: null, active:true, updated_at:new Date().toISOString()
   };
   if(!data.name || !data.barcode){ toast("اسم الصنف والباركود مطلوبين."); return; }
   if(isCloud() && !catId && !_skipCatCheck){ toast("اختار القسم — لو مفيش أقسام ضيفها من كارت «الأقسام» الأول."); return; }
