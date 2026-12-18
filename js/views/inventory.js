@@ -26,7 +26,7 @@ function fillCatSelect(selectedId){
   var cur = selectedId || sel.value || "";
   sel.innerHTML = '<option value="">— اختر القسم —</option>' + CATS.map(function(c){
     return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>';
-  }).join("");
+  }).join("") + '<option value="__new__">+ إضافة قسم جديد</option>';
   if(cur && CATS.some(function(c){ return c.id===cur; })) sel.value = cur;
 }
 
@@ -84,6 +84,46 @@ $("catForm").addEventListener("submit", async function(e){
   }catch(ex){ toast(ex.message||"مقدرناش نضيف القسم"); }
 });
 
+
+/* إضافة قسم جديد من جوه فورم الصنف: اختيار «+ إضافة قسم جديد» بيفتح خانة صغيرة،
+   وبمجرد الحفظ القسم بيتعمل وبيتحدد في القائمة عشان يكمّل حفظ الصنف. */
+function ensureNewCatRow(){
+  var sel = $("pfCat");
+  if(!sel || $("pfNewCatRow")) return;
+  var row = document.createElement("div");
+  row.id = "pfNewCatRow";
+  row.className = "hidden";
+  row.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px";
+  row.innerHTML = '<input id="pfNewCatName" placeholder="اسم القسم الجديد" style="flex:1" />'
+    + '<button type="button" class="btn-green btn-sm" id="pfNewCatSave">إضافة</button>'
+    + '<button type="button" class="btn-ghost btn-sm" id="pfNewCatCancel">إلغاء</button>';
+  sel.parentNode.appendChild(row);
+  $("pfNewCatCancel").addEventListener("click", function(){
+    row.classList.add("hidden"); $("pfNewCatName").value = ""; sel.value = "";
+  });
+  $("pfNewCatSave").addEventListener("click", createCatFromItemForm);
+  $("pfNewCatName").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); createCatFromItemForm(); } });
+}
+
+async function createCatFromItemForm(){
+  var inp = $("pfNewCatName"), name = (inp && inp.value || "").trim();
+  if(!name){ toast("اكتب اسم القسم."); return; }
+  if(!isCloud()){ toast("الأقسام بتشتغل في الوضع السحابي."); return; }
+  try{
+    var r = await sbRpc("pos_category_save", { p_token:S.sbToken, p_payload:{ name:name } });
+    await loadCategories();
+    var newId = (r && (r.id || (r.category && r.category.id))) || null;
+    if(!newId){
+      var found = CATS.filter(function(c){ return String(c.name).trim() === name; })[0];
+      newId = found ? found.id : null;
+    }
+    fillCatSelect(newId || null);
+    if($("pfNewCatRow")) $("pfNewCatRow").classList.add("hidden");
+    if(inp) inp.value = "";
+    renderCatTable();
+    toast("اتضاف القسم «"+name+"»");
+  }catch(ex){ toast(ex.message || "مقدرناش نضيف القسم"); }
+}
 
 /* ===================== المخزون ===================== */
 
@@ -199,6 +239,17 @@ function openProdModal(pid, opts){
   if($("pfCat")) $("pfCat").required = !_skipCatCheck;
   if(opts && opts.thenAddToCart){ _afterSaveAdd = { barcode: String(opts.barcode || "") }; }
   applyUnitUI($("pfUnit").value);
+  ensureNewCatRow();
+  if($("pfNewCatRow")) $("pfNewCatRow").classList.add("hidden");
+  if($("pfCat") && !$("pfCat")._newCatWired){
+    $("pfCat")._newCatWired = true;
+    $("pfCat").addEventListener("change", function(){
+      var row = $("pfNewCatRow");
+      if(!row) return;
+      if(this.value === "__new__"){ row.classList.remove("hidden"); if($("pfNewCatName")) $("pfNewCatName").focus(); }
+      else row.classList.add("hidden");
+    });
+  }
   $("prodModal").classList.remove("hidden");
   if(opts && opts.barcode && !p){ try{ $("pfName").focus(); }catch(e){} }
 }
@@ -210,7 +261,7 @@ $("prodForm").addEventListener("submit", async function(e){
   e.preventDefault();
   var id = $("pfId").value;
   var selCat = $("pfCat");
-  var catId = (isCloud() && selCat && selCat.value) ? selCat.value : null;
+  var catId = (isCloud() && selCat && selCat.value && selCat.value !== "__new__") ? selCat.value : null;
   var catName = isCloud()
     ? (catId ? selCat.options[selCat.selectedIndex].text : "")
     : ($("pfCatText").value.trim());
